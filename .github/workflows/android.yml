@@ -1,15 +1,16 @@
-name: Build iOS Photos Android APK
+name: Build Android Photos APK
+
 on:
-  workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download Source Code
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -18,20 +19,16 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v4
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.9'
 
       - name: Build APK
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon :app:assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: iOS-Photos-Android-APK
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
+          name: Photos-Android-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
